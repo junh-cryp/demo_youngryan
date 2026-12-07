@@ -1,6 +1,6 @@
 (function () {
   const S = window.SITE || {};
-  const { $, esc, safeUrl, ext, applyTheme, mountShareButton, initTracking } = window.SITE_UI;
+  const { $, esc, safeUrl, ext, toast, applyTheme, mountShareButton, initTracking, hasSupabase, supabaseInsert } = window.SITE_UI;
 
   const ICONS = {
     instagram: '<path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>',
@@ -72,7 +72,8 @@
 
   // Newsletter / Updates
   const n = S.newsletter;
-  if (n && (n.formAction || n.fallbackEmail)) {
+  const sbReady = hasSupabase();
+  if (n && (n.formAction || n.fallbackEmail || sbReady)) {
     const el = section("", `<div class="card signup">
       <h3>${esc(n.title)}</h3>${n.description ? `<p>${esc(n.description)}</p>` : ""}
       <form ${n.formAction ? `action="${esc(safeUrl(n.formAction))}" method="post" target="_blank"` : ""}>
@@ -80,12 +81,35 @@
         <button class="btn" type="submit">${esc(n.button || "Subscribe")}</button>
       </form></div>`);
     const form = el.querySelector("form");
-    form.addEventListener("submit", (e) => {
-      const email = form.querySelector("input").value;
-      if (!n.formAction) {
-        e.preventDefault();
-        location.href = `mailto:${n.fallbackEmail}?subject=${encodeURIComponent("Subscribe me")}&body=${encodeURIComponent("Please add " + email + " to your list.")}`;
+    const submitBtn = form.querySelector("button");
+    form.addEventListener("submit", async (e) => {
+      const email = form.querySelector("input").value.trim();
+      if (n.formAction) {
+        setTimeout(() => { form.outerHTML = `<p class="ok">Thanks! Check your inbox to confirm.</p>`; }, 50);
+        return;
       }
+      e.preventDefault();
+      if (sbReady) {
+        submitBtn.disabled = true;
+        const origLabel = submitBtn.textContent;
+        submitBtn.textContent = "Saving...";
+        try {
+          const table = (S.supabase && S.supabase.subscribersTable) || "subscribers";
+          await supabaseInsert(table, { email });
+          form.outerHTML = `<p class="ok">Thanks! You're subscribed for impact updates.</p>`;
+          toast("Subscribed!");
+        } catch (err) {
+          if (err.status === 409 || err.code === "23505") {
+            form.outerHTML = `<p class="ok">You're already on the list!</p>`;
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origLabel;
+            toast("Could not save yet — run supabase-setup.sql in Supabase first.");
+          }
+        }
+        return;
+      }
+      location.href = `mailto:${n.fallbackEmail}?subject=${encodeURIComponent("Subscribe me")}&body=${encodeURIComponent("Please add " + email + " to your list.")}`;
       setTimeout(() => { form.outerHTML = `<p class="ok">Thanks! Check your inbox to confirm.</p>`; }, 50);
     });
     add(el);

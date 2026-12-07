@@ -100,6 +100,9 @@ a{color:inherit}
 .custom-amt:focus-within{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 25%,transparent)}
 .custom-amt span{font-weight:600;color:var(--muted)}
 .custom-amt input{flex:1;min-width:0;border:0;background:transparent;padding:12px 0;font:15px Inter,system-ui,sans-serif;color:var(--ink);outline:none}
+.donor-fields{display:grid;gap:8px;margin-bottom:14px}
+.donor-fields input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px Inter,system-ui,sans-serif}
+.donor-fields input:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 25%,transparent)}
 .donate-status{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:14px;line-height:1.45}
 
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}

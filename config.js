@@ -82,8 +82,14 @@ window.SITE = {
     "description": "Receive short updates showing how your contributions helped each person.",
     "formAction": "",
     "emailFieldName": "email",
-    "fallbackEmail": "hello@example.com",
+    "fallbackEmail": "",
     "button": "Subscribe"
+  },
+  "supabase": {
+    "url": "https://lrladultukgtsiashgar.supabase.co",
+    "publishableKey": "sb_publishable_87X25PXU5hhD_mkmtxnQAQ_VK47Ix5s",
+    "subscribersTable": "subscribers",
+    "donationsTable": "donations"
   },
   "testimonials": [],
   "footer": "© 2026 youngryannn8",

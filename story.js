@@ -1,6 +1,6 @@
 (function () {
   const S = window.SITE || {};
-  const { $, esc, safeUrl, ext, toast, applyTheme, mountShareButton, initTracking } = window.SITE_UI;
+  const { $, esc, safeUrl, ext, toast, applyTheme, mountShareButton, initTracking, hasSupabase, supabaseInsert } = window.SITE_UI;
 
   const REEL_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>';
 
@@ -84,12 +84,18 @@
       <span>${esc(currency)}</span>
       <input type="number" min="1" step="1" inputmode="decimal" placeholder="Enter custom amount" aria-label="Custom donation amount">
     </label>
+    <div class="donor-fields">
+      <input type="text" id="donor-name" maxlength="80" placeholder="Your name (optional)" aria-label="Your name (optional)">
+      <input type="text" id="donor-note" maxlength="200" placeholder="Leave a kind message (optional)" aria-label="Leave a kind message (optional)">
+    </div>
     <button type="button" class="btn block" id="donate-btn" data-track="donate:${esc(story.name)}">Donate ${esc(currency)}${esc(selectedAmount)}</button>
     <div class="donate-status" id="donate-status" hidden></div>
   </section>`);
 
   const amtBtns = donateBox.querySelectorAll(".amt-btn");
-  const customInput = donateBox.querySelector("input");
+  const customInput = donateBox.querySelector('.custom-amt input');
+  const donorNameInput = donateBox.querySelector("#donor-name");
+  const donorNoteInput = donateBox.querySelector("#donor-note");
   const donateBtn = donateBox.querySelector("#donate-btn");
   const statusBox = donateBox.querySelector("#donate-status");
 
@@ -118,11 +124,40 @@
     updateDonateLabel();
   });
 
-  donateBtn.addEventListener("click", () => {
+  donateBtn.addEventListener("click", async () => {
     if (!selectedAmount || selectedAmount <= 0) {
       toast("Please select or enter a donation amount");
       customInput.focus();
       return;
+    }
+
+    const donorName = donorNameInput.value.trim();
+    const donorNote = donorNoteInput.value.trim();
+
+    if (hasSupabase()) {
+      donateBtn.disabled = true;
+      donateBtn.textContent = "Recording donation...";
+      try {
+        const table = (S.supabase && S.supabase.donationsTable) || "donations";
+        await supabaseInsert(table, {
+          story_id: story.id || "",
+          story_name: story.name,
+          amount: selectedAmount,
+          currency,
+          donor_name: donorName || null,
+          message: donorNote || null,
+          status: story.donateUrl ? "redirected" : "pledged"
+        });
+      } catch (err) {
+        donateBtn.disabled = false;
+        updateDonateLabel();
+        statusBox.textContent = "Could not save donation to Supabase yet. Run supabase-setup.sql in your Supabase SQL Editor first.";
+        statusBox.hidden = false;
+        toast("Supabase table not ready");
+        return;
+      }
+      donateBtn.disabled = false;
+      updateDonateLabel();
     }
 
     if (story.donateUrl) {
@@ -132,9 +167,11 @@
       return;
     }
 
-    toast(`Selected ${currency}${selectedAmount} for ${story.name}`);
-    statusBox.textContent = `Selected ${currency}${selectedAmount} donation for ${story.name}. Add a payment link (donateUrl) in config.js when you are ready to accept live payments.`;
+    toast(`Recorded ${currency}${selectedAmount} for ${story.name}`);
+    statusBox.textContent = `Thank you! Recorded ${currency}${selectedAmount} donation for ${story.name}.${story.donateUrl ? "" : " Add a payment link (donateUrl) in config.js when ready for live checkout."}`;
     statusBox.hidden = false;
+    donorNameInput.value = "";
+    donorNoteInput.value = "";
   });
 
   updateDonateLabel();

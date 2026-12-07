@@ -86,6 +86,15 @@ collections:
               - { label: Email field name, name: emailFieldName, widget: string, required: false }
               - { label: Fallback email, name: fallbackEmail, widget: string, required: false }
               - { label: Button text, name: button, widget: string, required: false }
+          - label: Supabase
+            name: supabase
+            widget: object
+            required: false
+            fields:
+              - { label: Project URL, name: url, widget: string, required: false }
+              - { label: Publishable Key, name: publishableKey, widget: string, required: false }
+              - { label: Subscribers table, name: subscribersTable, widget: string, default: subscribers, required: false }
+              - { label: Donations table, name: donationsTable, widget: string, default: donations, required: false }
           - label: Supporter notes
             name: testimonials
             widget: list

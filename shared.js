@@ -54,5 +54,38 @@
     });
   }
 
-  window.SITE_UI = { $, esc, safeUrl, ext, toast, applyTheme, mountShareButton, initTracking };
+  function hasSupabase() {
+    const sb = (window.SITE || {}).supabase;
+    return Boolean(sb && sb.url && sb.publishableKey);
+  }
+
+  async function supabaseInsert(table, payload) {
+    const sb = (window.SITE || {}).supabase;
+    if (!sb || !sb.url || !sb.publishableKey) {
+      throw new Error("Supabase is not configured.");
+    }
+    const base = sb.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/${encodeURIComponent(table)}`, {
+      method: "POST",
+      headers: {
+        "apikey": sb.publishableKey,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      let body = null;
+      try { body = await res.json(); } catch (e) { /* ignore non-JSON */ }
+      const err = new Error((body && body.message) || `Request failed (${res.status})`);
+      err.status = res.status;
+      err.code = body && body.code;
+      throw err;
+    }
+  }
+
+  window.SITE_UI = {
+    $, esc, safeUrl, ext, toast, applyTheme, mountShareButton, initTracking,
+    hasSupabase, supabaseInsert
+  };
 })();

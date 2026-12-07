@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editor</title>
+<link href="config.yml" type="text/yaml" rel="cms-config-url">
+</head>
+<body>
+<script src="https://unpkg.com/decap-cms@3.17.3/dist/decap-cms.js"></script>
+<script>
+// config.js is "window.SITE = {...};" so the page also works when opened by double-click.
+// This teaches the editor to read and write that file.
+const PREFIX = /^[\s\S]*?window\.SITE\s*=\s*/;
+CMS.registerCustomFormat("sitejs", "js", {
+  fromFile: (text) => JSON.parse(text.replace(PREFIX, "").replace(/;\s*$/, "")),
+  toFile: (data) => "// Content for the page. Edit through the admin panel, or carefully by hand (keep it valid JSON).\nwindow.SITE = " + JSON.stringify(data, null, 2) + ";\n"
+});
+</script>
+</body>
+</html>

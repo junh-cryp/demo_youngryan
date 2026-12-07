@@ -1,0 +1,99 @@
+# ---- Login / storage ----
+# Your client's site lives in a GitHub repo. Replace OWNER/REPO.
+# Login: see README section "Admin panel" (DecapBridge or a GitHub OAuth app).
+backend:
+  name: github
+  repo: CiFeR-01/mySite
+  branch: main
+  # base_url: https://auth.decapbridge.com   # uncomment if you use DecapBridge
+
+# Lets you test on your own computer with `npx decap-server` (ignored online).
+local_backend: true
+
+media_folder: assets/uploads
+public_folder: assets/uploads
+site_url: /
+display_url: /
+
+collections:
+  - name: site
+    label: Page
+    format: sitejs
+    extension: js
+    editor: { preview: false }
+    files:
+      - name: content
+        label: Page content
+        file: config.js
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: Handle, name: handle, widget: string, required: false }
+          - { label: Tagline, name: tagline, widget: string, required: false }
+          - { label: Bio, name: bio, widget: text, required: false }
+          - { label: Photo, name: photo, widget: image, required: false }
+          - { label: Brand colour (hex), name: accent, widget: color, required: false }
+          - { label: Theme, name: theme, widget: select, options: [light, dark], default: light }
+          - label: Social icons
+            name: socials
+            widget: list
+            required: false
+            summary: "{{fields.type}}"
+            fields:
+              - { label: Platform, name: type, widget: select, options: [instagram, facebook, threads, youtube, tiktok, x, linkedin, spotify, email, website] }
+              - { label: URL (use mailto:you@x.com for email), name: url, widget: string }
+          - { label: Featured YouTube video ID (blank to hide), name: youtubeId, widget: string, required: false }
+          - label: Video stories (Donation recipients)
+            name: videos
+            widget: list
+            required: false
+            summary: "{{fields.name}} · {{fields.role}}"
+            fields:
+              - { label: URL ID (slug, e.g. ahmad-bakery), name: id, widget: string }
+              - { label: Person / Story name, name: name, widget: string }
+              - { label: Category / Subtitle, name: role, widget: string, required: false }
+              - { label: Short summary, name: summary, widget: text, required: false }
+              - { label: Full description, name: description, widget: text }
+              - { label: Video thumbnail / logo, name: thumbnail, widget: image, required: false }
+              - { label: Video file or YouTube URL (optional), name: videoUrl, widget: string, required: false }
+              - { label: Instagram Reels link, name: reelUrl, widget: string, required: false }
+              - { label: Reels button label, name: reelLabel, widget: string, required: false }
+              - { label: Badge (e.g. Urgent), name: badge, widget: string, required: false }
+              - { label: Currency symbol, name: currency, widget: string, default: "$" }
+              - label: Preset donation amounts
+                name: amounts
+                widget: list
+                required: false
+                field: { label: Amount, name: amount, widget: number, value_type: int }
+              - { label: Payment / Checkout URL (optional), name: donateUrl, widget: string, required: false }
+          - label: Link buttons
+            name: links
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Subtitle, name: subtitle, widget: string, required: false }
+              - { label: URL, name: url, widget: string }
+              - { label: Emoji / icon, name: emoji, widget: string, required: false }
+          - label: Email updates
+            name: newsletter
+            widget: object
+            required: false
+            fields:
+              - { label: Title, name: title, widget: string, required: false }
+              - { label: Description, name: description, widget: text, required: false }
+              - { label: Form URL from email provider, name: formAction, widget: string, required: false }
+              - { label: Email field name, name: emailFieldName, widget: string, required: false }
+              - { label: Fallback email, name: fallbackEmail, widget: string, required: false }
+              - { label: Button text, name: button, widget: string, required: false }
+          - label: Supporter notes
+            name: testimonials
+            widget: list
+            required: false
+            summary: "{{fields.author}}"
+            fields:
+              - { label: Quote, name: quote, widget: text }
+              - { label: Author, name: author, widget: string, required: false }
+          - { label: Footer text, name: footer, widget: string, required: false }
+          - { label: Browser tab title, name: pageTitle, widget: string, required: false }
+          - { label: Google description, name: pageDescription, widget: text, required: false }

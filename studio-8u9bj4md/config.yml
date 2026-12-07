@@ -3,7 +3,7 @@
 # Login: see README section "Admin panel" (DecapBridge or a GitHub OAuth app).
 backend:
   name: github
-  repo: CiFeR-01/mySite
+  repo: junh-cryp/demo_youngryan
   branch: main
   # base_url: https://auth.decapbridge.com   # uncomment if you use DecapBridge
 
